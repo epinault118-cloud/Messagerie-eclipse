@@ -7,7 +7,6 @@
   const $ = s => document.querySelector(s);
   let ME = null;
 
-  // --- NAVIGATION ---
   function showScreen(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     $(id).classList.add('active');
@@ -54,43 +53,31 @@
   async function loadApp() {
     await SB.from('profiles').update({ status: 'online' }).eq('id', ME.id);
     loadConversations();
-    // Ecoute globale statuts
     SB.channel('global-presence').on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => loadConversations()).subscribe();
   }
 
-  // --- RENDU LISTE (ÉCRAN 48) ---
+  // --- LISTE ---
   async function loadConversations() {
     const list = $('#conv-list');
     list.innerHTML = "";
     const { data: users } = await SB.from('profiles').select('*').neq('id', ME.id);
-    
     if (!users || !users.length) {
-      list.innerHTML = '<div style="text-align:center; color:#5A7085; margin-top:40px">Aucun contact.<br>Créez un 2ème compte pour tester.</div>';
+      list.innerHTML = '<div style="text-align:center; color:#5A7085; margin-top:40px">Aucun contact.</div>';
       return;
     }
-
     users.forEach(u => {
-      // Détermination du statut visuel
-      let statusClass = 'status-offline';
-      let starIcon = '✦'; // Étoile 6 branches simplifiée
-      if (u.status === 'online') statusClass = 'status-online';
-      else if (u.status === 'busy') statusClass = 'status-busy';
-      else if (u.status === 'dnd') statusClass = 'status-dnd';
-
+      let statusClass = u.status === 'online' ? 'status-online' : 'status-offline';
       const div = document.createElement('div');
       div.className = 'conv-card';
       div.innerHTML = `
         <div class="avatar-eclipse ${statusClass}">
           <div class="avatar-ring"></div>
           <div class="avatar-core"></div>
-          <div class="avatar-star">${starIcon}</div>
+          <div class="avatar-star">✦</div>
         </div>
         <div class="conv-info">
           <div class="conv-name">@${u.pseudo}</div>
           <div class="conv-msg">Cliquez pour discuter...</div>
-        </div>
-        <div class="conv-meta">
-          <span class="conv-time">${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
         </div>
       `;
       div.onclick = () => openChat(u);
@@ -112,29 +99,93 @@
     if (!convId) return alert("Erreur conversation");
 
     const { data: msgs } = await SB.from('messages').select('*').eq('conversation_id', convId).order('created_at', { ascending: true });
-    if (msgs) msgs.forEach(m => addMsg(m));
+    if (msgs) msgs.forEach(m => addMsg(m, false));
 
     if (CHANNEL) CHANNEL.unsubscribe();
     CHANNEL = SB.channel('chat:' + convId)
-      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, p => addMsg(p.new))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, p => addMsg(p.new, true))
       .subscribe();
       
     $('#chat-screen').dataset.convId = convId;
   }
 
-  function addMsg(m) {
-    const div = document.createElement('div');
-    div.className = `msg-row ${m.sender_id === ME.id ? 'me' : ''}`;
-    div.innerHTML = `<div class="bubble ${m.sender_id === ME.id ? 'out' : 'in'}">${m.body}</div>`;
-    $('#messages-area').appendChild(div);
-    $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+  // --- PROTOCOLE DE LUMIÈRE (ÉCRAN 50) ---
+  function addMsg(m, animate) {
+    const isMe = m.sender_id === ME.id;
+    const row = document.createElement('div');
+    row.className = `msg-row ${isMe ? 'me' : ''}`;
+    
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${isMe ? 'out' : 'in'}`;
+    
+    // Contenu texte
+    const textSpan = document.createElement('span');
+    textSpan.className = 'text-content';
+    
+    if (animate && isMe) {
+      // 1. Envoi : Lettres une par une
+      textSpan.innerHTML = m.body.split('').map(c => `<span class="char">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+      bubble.appendChild(textSpan);
+      row.appendChild(bubble);
+      $('#messages-area').appendChild(row);
+      $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+      
+      // Animation séquence
+      setTimeout(() => {
+        bubble.classList.add('lit');
+        let delay = 0;
+        bubble.querySelectorAll('.char').forEach(c => { c.style.animationDelay = `${delay}s`; delay += 0.03; });
+      }, 10);
+      
+      // 2. Transmis : Onde diagonale
+      setTimeout(() => bubble.classList.add('sent'), 300);
+      
+      // 3. Reçu : Halo (simulé après 800ms)
+      setTimeout(() => {
+        bubble.classList.remove('sent');
+        bubble.classList.add('received');
+        const tick = document.createElement('div'); tick.className = 'tick'; tick.textContent = '✓'; bubble.appendChild(tick);
+      }, 800);
+      
+      // 4. Lu : Étoile (simulé après 2s)
+      setTimeout(() => {
+        bubble.classList.remove('received');
+        bubble.classList.add('read');
+        bubble.querySelector('.tick').textContent = ''; 
+      }, 2000);
+
+    } else {
+      // Message historique ou entrant
+      textSpan.textContent = m.body;
+      bubble.appendChild(textSpan);
+      const tick = document.createElement('div'); 
+      tick.className = 'tick'; 
+      if (isMe) {
+        tick.textContent = m.state === 'read' ? '' : '✓';
+        if (m.state === 'read') bubble.classList.add('read');
+      }
+      bubble.appendChild(tick);
+      row.appendChild(bubble);
+      $('#messages-area').appendChild(row);
+      $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+      
+      if (animate && !isMe) {
+        // Animation entrée : Halo direct
+        bubble.classList.add('received');
+        setTimeout(() => {
+           bubble.classList.remove('received');
+           bubble.classList.add('read');
+           bubble.querySelector('.tick').textContent = '';
+        }, 1500);
+      }
+    }
   }
 
   $('#btn-send').onclick = async () => {
     const txt = $('#msg-input').value.trim();
     if (!txt) return;
     $('#msg-input').value = "";
-    addMsg({ sender_id: ME.id, body: txt });
+    addMsg({ sender_id: ME.id, body: txt, state: 'sending' }, true);
     await SB.from('messages').insert({ conversation_id: $('#chat-screen').dataset.convId, sender_id: ME.id, body: txt, state: 'sent' });
   };
 
