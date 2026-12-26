@@ -4,22 +4,22 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ECLIPSE</title>
-  
-  <!-- PWA -->
-  <link rel="manifest" href="/manifest.json?v=1798262741">
+  <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#8B5CF6">
-  <link rel="apple-touch-icon" href="/Logo/icon-192.png?v=1798262741">
-  
-  <!-- Fonts -->
+  <link rel="apple-touch-icon" href="/Logo/icon-192.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
-  
-  <!-- Styles (CHEMIN MAJUSCULE + VERSIONING ANTI-CACHE) -->
-  <link rel="stylesheet" href="/CSS/style.css?v=1798262741">
+  <link rel="stylesheet" href="/CSS/style.css">
 </head>
 <body>
 
+  <!-- ÉCRAN DE CHARGEMENT (Pour éviter le flash) -->
+  <div id="loading-screen" class="screen active" style="justify-content: center; align-items: center;">
+    <div class="logo-anim"></div>
+    <p style="color: var(--text-dim); margin-top: 20px; font-size: 12px; letter-spacing: 2px;">INITIALISATION...</p>
+  </div>
+
   <!-- AUTH SCREEN -->
-  <div id="auth-screen" class="screen active">
+  <div id="auth-screen" class="screen">
     <div class="auth-container">
       <div class="logo-anim"></div>
       <h1>ECLIPSE</h1>
@@ -70,9 +70,8 @@
     </div>
   </div>
 
-  <!-- Scripts (CHEMINS MAJUSCULES + VERSIONING) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/JS/config.js?v=1798262741"></script>
-  <script src="/JS/app.js?v=1798262741"></script>
+  <script src="/JS/config.js"></script>
+  <script src="/JS/app.js"></script>
 </body>
 </html>
