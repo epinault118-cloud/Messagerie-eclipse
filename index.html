@@ -40,7 +40,7 @@
 
   <!-- APP (LISTE) -->
   <div id="app-screen" class="screen">
-    <header class="top-header">
+    <header class="top-header"><button class="sos-btn" onclick="alert('SOS: Fonctionnalité d\'urgence en cours de déploiement. En cas de danger réel, appelez le 112.')">SOS</button>
       <button class="back-btn">←</button>
       <div class="header-title">💬 MESSAGERIE ECLIPSE</div>
     </header>
@@ -80,7 +80,7 @@
     <div id="messages-area" class="scroll-area chat-bg"></div>
 
     <div class="composer">
-      <button class="attach-btn">📎</button>
+      <button class="attach-btn" id="btn-gps" title="Partager position">📍</button><button class="attach-btn">📎</button>
       <input type="text" id="msg-input" placeholder="Écris en lumière...">
       <button id="btn-send" class="send-btn">➤</button>
     </div>
