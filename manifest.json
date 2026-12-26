@@ -1,7 +1,7 @@
 {
-  "name": "Eclipse \u2014 Messagerie ATLAS",
+  "name": "Eclipse Messagerie",
   "short_name": "Eclipse",
-  "description": "\u00c9cris en lumi\u00e8re. Messagerie s\u00e9curis\u00e9e connect\u00e9e \u00e0 ATLAS AI.",
+  "description": "Messagerie s\u00e9curis\u00e9e ATLAS AI",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
