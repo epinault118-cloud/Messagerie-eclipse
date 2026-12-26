@@ -9,12 +9,12 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "/logo/eclipse_icon_192.png",
+      "src": "/Logo/icon-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "/logo/eclipse_icon_512.png",
+      "src": "/Logo/icon-512.png",
       "sizes": "512x512",
       "type": "image/png"
     }

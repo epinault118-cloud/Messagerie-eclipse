@@ -4,11 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ECLIPSE</title>
+  
+  <!-- PWA -->
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#8B5CF6">
-  <link rel="apple-touch-icon" href="/logo/eclipse_icon_192.png">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@700&family=Montserrat:wght@800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="apple-touch-icon" href="/Logo/icon-192.png">
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  
+  <!-- Styles (Chemin Majuscule) -->
+  <link rel="stylesheet" href="/CSS/style.css">
 </head>
 <body>
 
@@ -30,7 +36,7 @@
     </div>
   </div>
 
-  <!-- APP SCREEN (LISTE CONVERSATIONS - ÉCRAN 48) -->
+  <!-- APP SCREEN (LISTE) -->
   <div id="app-screen" class="screen">
     <header class="top-bar">
       <button class="sos-btn">SOS</button>
@@ -39,7 +45,7 @@
     </header>
     
     <div class="search-container">
-      <input type="text" placeholder="Rechercher un contact, groupe...">
+      <input type="text" placeholder="Rechercher un contact...">
     </div>
 
     <div class="tabs">
@@ -60,11 +66,10 @@
     </nav>
   </div>
 
-  <!-- CHAT SCREEN (ÉCRAN 49 & 50) -->
+  <!-- CHAT SCREEN -->
   <div id="chat-screen" class="screen slide-right">
     <header class="chat-header">
       <button id="btn-back" class="back-btn">←</button>
-      <div class="peer-avatar-mini" id="chat-avatar"></div>
       <div class="peer-info">
         <span id="peer-name" class="name">Utilisateur</span>
         <span id="peer-status-text" class="status">En ligne</span>
@@ -75,7 +80,7 @@
     <div class="encryption-banner">🔒 Chiffré de bout en bout. L'IA n'écoute pas.</div>
 
     <div id="messages-area" class="scroll-area chat-bg">
-      <!-- Messages injectés ici -->
+      <!-- Messages -->
     </div>
 
     <div class="composer">
@@ -85,8 +90,9 @@
     </div>
   </div>
 
+  <!-- Scripts (Chemins Majuscules) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/js/config.js"></script>
-  <script src="/js/app.js"></script>
+  <script src="/JS/config.js"></script>
+  <script src="/JS/app.js"></script>
 </body>
 </html>
