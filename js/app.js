@@ -38,7 +38,6 @@
       if (isSignUp) {
         const { error } = await SB.auth.signUp({ email, password: pass, options: { data: { pseudo: pseudo || email.split('@')[0] } } });
         if (error) throw error;
-        // Auto login attempt for demo
         await SB.auth.signInWithPassword({ email, password: pass });
       } else {
         const { error } = await SB.auth.signInWithPassword({ email, password: pass });
@@ -72,7 +71,6 @@
     await SB.from('profiles').update({ status: 'online' }).eq('id', ME.id);
     loadConversations();
     
-    // Global presence listener
     SB.channel('global-presence')
       .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'profiles' }, () => loadConversations())
       .subscribe();
@@ -91,7 +89,6 @@
     users.forEach(u => {
       const div = document.createElement('div');
       div.className = 'conv-item';
-      // Status logic for Corona
       const statusClass = u.status === 'online' ? 'status-online' : u.status === 'busy' ? 'status-busy' : u.status === 'dnd' ? 'status-dnd' : 'status-offline';
       
       div.innerHTML = `
@@ -127,11 +124,9 @@
     const { data: convId } = await SB.rpc('create_direct_conversation', { peer: peer.id });
     if (!convId) return alert("Erreur conversation");
 
-    // Load history
     const { data: msgs } = await SB.from('messages').select('*').eq('conversation_id', convId).order('created_at', { ascending: true });
     if (msgs) msgs.forEach(m => renderMessage(m, false));
 
-    // Realtime
     if (CHANNEL) CHANNEL.unsubscribe();
     CHANNEL = SB.channel('chat:' + convId)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, (payload) => {
@@ -152,38 +147,35 @@
     const bubble = document.createElement('div');
     bubble.className = `bubble ${isMe ? 'out' : 'in'}`;
     
-    // Split text for animation
     const textSpan = document.createElement('span');
     textSpan.className = 'text-content';
+    
     if (animate && isMe) {
-       // Animation sortie: lettres une par une
        textSpan.innerHTML = msg.body.split('').map(c => `<span class="char">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
        bubble.appendChild(textSpan);
        row.appendChild(bubble);
        msgArea.appendChild(row);
        msgArea.scrollTop = msgArea.scrollHeight;
        
-       // Trigger animations sequence
        setTimeout(() => {
          bubble.classList.add('lit');
          let delay = 0;
          bubble.querySelectorAll('.char').forEach(c => { c.style.animationDelay = `${delay}s`; delay += 0.03; });
        }, 10);
        
-       setTimeout(() => bubble.classList.add('sent'), 300); // Onde
+       setTimeout(() => bubble.classList.add('sent'), 300);
        setTimeout(() => {
          bubble.classList.remove('sent');
-         bubble.classList.add('received'); // Halo (simulé reçu)
+         bubble.classList.add('received');
          const tick = document.createElement('div'); tick.className = 'tick'; tick.textContent = '✓'; bubble.appendChild(tick);
        }, 800);
        setTimeout(() => {
          bubble.classList.remove('received');
-         bubble.classList.add('read'); // Étoile
+         bubble.classList.add('read');
          bubble.querySelector('.tick').textContent = ''; 
        }, 2000);
 
     } else {
-      // Message historique ou entrant
       textSpan.textContent = msg.body;
       bubble.appendChild(textSpan);
       const tick = document.createElement('div'); 
@@ -198,7 +190,6 @@
       msgArea.scrollTop = msgArea.scrollHeight;
       
       if (animate && !isMe) {
-        // Animation entrée: Halo direct
         bubble.classList.add('received');
         setTimeout(() => {
            bubble.classList.remove('received');
@@ -215,7 +206,6 @@
     if (!txt || !chatScreen.dataset.convId) return;
     $('#msg-input').value = "";
     
-    // Optimistic UI
     renderMessage({ sender_id: ME.id, body: txt, state: 'sending' }, true);
     
     await SB.from('messages').insert({
