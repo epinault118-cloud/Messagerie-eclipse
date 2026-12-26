@@ -1,8 +1,9 @@
 {
   "name": "Eclipse \u2014 Messagerie ATLAS",
   "short_name": "Eclipse",
-  "description": "\u00c9cris en lumi\u00e8re.",
+  "description": "\u00c9cris en lumi\u00e8re. Messagerie s\u00e9curis\u00e9e connect\u00e9e \u00e0 ATLAS AI.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#05080D",
   "theme_color": "#00E5FF",
@@ -11,12 +12,14 @@
     {
       "src": "/Logo/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "/Logo/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
