@@ -10,9 +10,9 @@
 </head>
 <body>
 
-  <!-- LOADING -->
+  <!-- LOADING (Avec Halo) -->
   <div id="loading-screen" class="screen active">
-    <div class="loader-orb"></div>
+    <div class="loader-halo"></div>
     <p>INITIALISATION...</p>
   </div>
 
@@ -30,13 +30,18 @@
     </div>
   </div>
 
-  <!-- APP (ACCUEIL) -->
+  <!-- APP (ACCUEIL + RECHERCHE) -->
   <div id="app-screen" class="screen">
     <header class="top-header">
       <div class="header-title">ECLIPSE</div>
       <button class="sos-btn-round" id="btn-sos-top">SOS</button>
     </header>
     
+    <!-- Barre de Recherche (Dossier 3) -->
+    <div class="search-container">
+      <input type="text" id="search-input" placeholder="Rechercher un ami, groupe...">
+    </div>
+
     <div class="filters">
       <div class="filter-pill active">Tout</div>
       <div class="filter-pill">En ligne</div>
@@ -50,9 +55,9 @@
       <div class="nav-item" onclick="openMap()"><span>🗺️</span><label>Carte</label></div>
       <div class="nav-center">
         <div class="atlas-btn-glow"></div>
-        <button class="atlas-btn-core" onclick="alert('Assistant Atlas IA (Bientôt)')">ATLAS</button>
+        <button class="atlas-btn-core" onclick="alert('Assistant Atlas IA')">ATLAS</button>
       </div>
-      <div class="nav-item" onclick="alert('Communauté (Bientôt)')"><span>👥</span><label>Communauté</label></div>
+      <div class="nav-item" id="nav-community"><span>👥</span><label>Communauté</label></div>
       <div class="nav-item" id="nav-profile"><span>👤</span><label>Profil</label></div>
     </nav>
   </div>
@@ -66,11 +71,10 @@
         <span id="peer-name" class="name">Utilisateur</span>
         <span id="peer-status" class="status">En ligne</span>
       </div>
-      <!-- Options Appel / Vidéo / Live -->
       <div class="chat-actions">
-        <button class="action-btn" onclick="alert('Appel Audio en cours...')">📞</button>
-        <button class="action-btn" onclick="alert('Appel Vidéo en cours...')">📹</button>
-        <button class="action-btn live" onclick="alert('Démarrage Live...')">🔴</button>
+        <button class="action-btn" onclick="alert('Appel Audio')">📞</button>
+        <button class="action-btn" onclick="alert('Appel Vidéo')">📹</button>
+        <button class="action-btn live" onclick="alert('Live')">🔴</button>
       </div>
     </header>
     
@@ -78,20 +82,51 @@
     <div id="messages-area" class="scroll-area chat-bg"></div>
 
     <div class="composer">
-      <!-- Boutons Gauche : GPS + PJ (Photo/Video) -->
       <button class="attach-btn-violet" id="btn-gps" title="Position">📍</button>
-      <button class="attach-btn-violet" onclick="document.getElementById('file-input').click()" title="Photo/Vidéo">📎</button>
+      <!-- Icône Smartphone/Média pour Fichiers/Photos/Appareil -->
+      <button class="attach-btn-violet" onclick="document.getElementById('file-input').click()" title="Fichiers, Photos, Vidéos">📱</button>
       <input type="file" id="file-input" accept="image/*,video/*" style="display:none" onchange="handleFileSelect(this)">
       
-      <!-- Champ Texte + Smileys -->
       <div class="input-wrapper">
-        <button class="emoji-btn" onclick="alert('Menu Smileys')">🙂</button>
+        <button class="emoji-btn" onclick="alert('Smileys')">🙂</button>
         <input type="text" id="msg-input" placeholder="Écris en lumière...">
       </div>
       
-      <!-- Bouton Envoi / Micro -->
       <button id="btn-send" class="send-btn">➤</button>
       <button id="btn-mic" class="mic-btn" style="display:none" onmousedown="startRecording()" onmouseup="stopRecording()">🎙️</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN COMMUNAUTÉ (Dossier 7) -->
+  <div id="community-screen" class="screen slide-up">
+    <header class="top-header">
+      <button class="back-btn" onclick="showScreen('#app-screen')">←</button>
+      <div class="header-title">COMMUNAUTÉ</div>
+      <button class="add-btn" onclick="alert('Créer un Groupe')">➕</button>
+    </header>
+    
+    <div class="community-list">
+      <div class="group-card" onclick="alert('Groupe Urbex')">
+        <div class="group-icon" style="background:var(--cyan)">🏚️</div>
+        <div class="group-info">
+          <div class="group-name">Urbex France</div>
+          <div class="group-members">1.2k membres • 5 nouveaux msgs</div>
+        </div>
+      </div>
+      <div class="group-card" onclick="alert('Groupe Spéléo')">
+        <div class="group-icon" style="background:var(--green)">🦇</div>
+        <div class="group-info">
+          <div class="group-name">Spéléologie & Gouffres</div>
+          <div class="group-members">850 membres • En ligne</div>
+        </div>
+      </div>
+      <div class="group-card" onclick="alert('Groupe Paranormal')">
+        <div class="group-icon" style="background:var(--violet)">👻</div>
+        <div class="group-info">
+          <div class="group-name">Paranormal Investigation</div>
+          <div class="group-members">3.4k membres • Live en cours</div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -125,7 +160,7 @@
       <div class="stat-card"><span class="stat-val">42</span><span class="stat-label">Découvertes</span></div>
     </div>
     <div class="menu-list">
-      <div class="menu-item" onclick="alert('Fonctionnalité Premium')">⭐ Passer en Premium</div>
+      <div class="menu-item" onclick="alert('Premium')">⭐ Passer en Premium</div>
       <div class="menu-item" onclick="logout()">🚪 Se déconnecter</div>
     </div>
   </div>
