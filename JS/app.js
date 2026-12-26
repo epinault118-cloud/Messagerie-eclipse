@@ -41,11 +41,17 @@
       ME = session.user;
       showScreen('#app-screen');
       loadApp();
+    // Mise à jour du profil global pour l'écran Profil
+    window.ME_PROFILE = { pseudo: ME.user_metadata?.pseudo || ME.email?.split('@')[0] || "Explorateur" };
+    
     } else {
       showScreen('#auth-screen');
     }
     SB.auth.onAuthStateChange((e, s) => {
-      if (e === 'SIGNED_IN') { ME = s.user; showScreen('#app-screen'); loadApp(); }
+      if (e === 'SIGNED_IN') { ME = s.user; showScreen('#app-screen'); loadApp();
+    // Mise à jour du profil global pour l'écran Profil
+    window.ME_PROFILE = { pseudo: ME.user_metadata?.pseudo || ME.email?.split('@')[0] || "Explorateur" };
+     }
       if (e === 'SIGNED_OUT') location.reload();
     });
   }
