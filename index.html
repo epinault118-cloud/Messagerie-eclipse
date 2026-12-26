@@ -5,64 +5,78 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ECLIPSE</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#8B5CF6">
+  <meta name="theme-color" content="#05080D">
   <link rel="apple-touch-icon" href="/Logo/icon-192.png">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/CSS/style.css">
 </head>
 <body>
 
-  <!-- ÉCRAN DE CHARGEMENT (Pour éviter le flash) -->
-  <div id="loading-screen" class="screen active" style="justify-content: center; align-items: center;">
-    <div class="logo-anim"></div>
-    <p style="color: var(--text-dim); margin-top: 20px; font-size: 12px; letter-spacing: 2px;">INITIALISATION...</p>
+  <!-- LOADING -->
+  <div id="loading-screen" class="screen active">
+    <div class="loader-orb"></div>
+    <p>INITIALISATION...</p>
   </div>
 
-  <!-- AUTH SCREEN -->
+  <!-- AUTH -->
   <div id="auth-screen" class="screen">
-    <div class="auth-container">
-      <div class="logo-anim"></div>
+    <div class="auth-box">
       <h1>ECLIPSE</h1>
-      <p class="tagline">ÉCRIS EN LUMIÈRE</p>
-      <form id="auth-form">
-        <input type="email" id="email" placeholder="Email ATLAS AI" required>
-        <input type="text" id="pseudo" placeholder="Pseudo (Inscription)" style="display:none;">
-        <input type="password" id="password" placeholder="Mot de passe" required>
-        <div id="auth-error" class="error"></div>
-        <button type="submit" id="btn-login" class="btn-primary">SE CONNECTER</button>
-        <button type="button" id="btn-toggle" class="btn-ghost">CRÉER UN COMPTE</button>
-      </form>
-      <div class="atlas-link">Compte unique avec <strong>ATLAS AI</strong></div>
+      <p class="tag">ÉCRIS EN LUMIÈRE</p>
+      <input type="email" id="email" placeholder="Email ATLAS AI">
+      <input type="password" id="password" placeholder="Mot de passe">
+      <input type="text" id="pseudo" placeholder="Pseudo (Inscription)" style="display:none">
+      <button id="btn-login" class="btn-main">SE CONNECTER</button>
+      <button id="btn-toggle" class="btn-link">CRÉER UN COMPTE</button>
     </div>
   </div>
 
-  <!-- APP SCREEN -->
+  <!-- APP (LISTE CONVERSATIONS - ÉCRAN 48) -->
   <div id="app-screen" class="screen">
-    <header class="top-bar">
-      <button class="sos-btn">SOS</button>
-      <div class="brand">ECLIPSE</div>
-      <button class="settings-btn">⚙️</button>
+    <header class="top-header">
+      <button class="back-btn">←</button>
+      <div class="header-title">💬 MESSAGERIE ECLIPSE</div>
     </header>
-    <div class="search-container"><input type="text" placeholder="Rechercher un contact..."></div>
-    <div class="tabs"><div class="tab active">Tous</div><div class="tab">En ligne</div><div class="tab">Non lus</div></div>
-    <div id="conv-list" class="scroll-area"></div>
-    <nav class="bottom-nav">
-      <div class="nav-item active"><span>💬</span><label>Chats</label></div>
-      <div class="nav-item"><span>👥</span><label>Amis</label></div>
-      <div class="nav-item atlas-btn"><span>🌍</span><label>Atlas</label></div>
+
+    <div class="filters">
+      <div class="filter-pill active">Tout</div>
+      <div class="filter-pill">En ligne</div>
+      <div class="filter-pill">Hors ligne</div>
+    </div>
+
+    <div id="conv-list" class="scroll-area">
+      <!-- Injecté par JS -->
+    </div>
+
+    <!-- NAVIGATION ATLAS (5 boutons, centre flottant) -->
+    <nav class="atlas-nav">
+      <div class="nav-item active"><span>🏠</span><label>Accueil</label></div>
+      <div class="nav-item"><span>🗺️</span><label>Carte</label></div>
+      <div class="nav-center">
+        <div class="atlas-btn-glow"></div>
+        <button class="atlas-btn-core">ATLAS</button>
+      </div>
+      <div class="nav-item"><span>👥</span><label>Communauté</label></div>
       <div class="nav-item"><span>👤</span><label>Profil</label></div>
     </nav>
   </div>
 
-  <!-- CHAT SCREEN -->
+  <!-- CHAT (ÉCRAN 49/50) -->
   <div id="chat-screen" class="screen slide-right">
     <header class="chat-header">
-      <button id="btn-back" class="back-btn">←</button>
-      <div class="peer-info"><span id="peer-name" class="name">Utilisateur</span><span id="peer-status-text" class="status">En ligne</span></div>
+      <button id="btn-back-chat" class="back-btn">←</button>
+      <div class="peer-avatar-mini" id="chat-avatar-mini"></div>
+      <div class="peer-details">
+        <span id="peer-name" class="name">Utilisateur</span>
+        <span id="peer-status" class="status">En ligne</span>
+      </div>
       <button class="call-btn">📞</button>
     </header>
-    <div class="encryption-banner">🔒 Chiffré de bout en bout. L'IA n'écoute pas.</div>
+    
+    <div class="encryption-strip">🔒 Chiffré de bout en bout. L'IA n'écoute pas.</div>
+
     <div id="messages-area" class="scroll-area chat-bg"></div>
+
     <div class="composer">
       <button class="attach-btn">📎</button>
       <input type="text" id="msg-input" placeholder="Écris en lumière...">
