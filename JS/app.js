@@ -110,7 +110,9 @@
   }
 
   // --- PROTOCOLE DE LUMIÈRE (ÉCRAN 50) ---
-  function addMsg(m, animate) {
+  
+  // --- PROTOCOLE DE LUMIÈRE (ÉCRAN 50) ---
+  function addMsg(m, animate = false) {
     const isMe = m.sender_id === ME.id;
     const row = document.createElement('div');
     row.className = `msg-row ${isMe ? 'me' : ''}`;
@@ -118,7 +120,17 @@
     const bubble = document.createElement('div');
     bubble.className = `bubble ${isMe ? 'out' : 'in'}`;
     
-    // Contenu texte
+    // Gestion Message GPS
+    if (m.body.startsWith('GPS:')) {
+      const coords = m.body.split(':')[1];
+      bubble.innerHTML = `<div class="msg-gps" onclick="window.open('https://www.google.com/maps/search/?api=1&query=${coords}')"><span>📍 Position partagée</span><small>${coords}</small></div>`;
+      row.appendChild(bubble);
+      $('#messages-area').appendChild(row);
+      $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+      return;
+    }
+
+    // Gestion Texte
     const textSpan = document.createElement('span');
     textSpan.className = 'text-content';
     
@@ -126,6 +138,12 @@
       // 1. Envoi : Lettres une par une
       textSpan.innerHTML = m.body.split('').map(c => `<span class="char">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
       bubble.appendChild(textSpan);
+      
+      // Conteneurs pour effets
+      const wave = document.createElement('div'); wave.className = 'wave'; bubble.appendChild(wave);
+      const halo = document.createElement('div'); halo.className = 'halo'; bubble.appendChild(halo);
+      const tick = document.createElement('div'); tick.className = 'tick'; tick.textContent = ''; bubble.appendChild(tick);
+      
       row.appendChild(bubble);
       $('#messages-area').appendChild(row);
       $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
@@ -144,14 +162,14 @@
       setTimeout(() => {
         bubble.classList.remove('sent');
         bubble.classList.add('received');
-        const tick = document.createElement('div'); tick.className = 'tick'; tick.textContent = '✓'; bubble.appendChild(tick);
+        tick.textContent = '✓';
       }, 800);
       
       // 4. Lu : Étoile (simulé après 2s)
       setTimeout(() => {
         bubble.classList.remove('received');
         bubble.classList.add('read');
-        bubble.querySelector('.tick').textContent = ''; 
+        tick.textContent = ''; 
       }, 2000);
 
     } else {
@@ -163,23 +181,51 @@
       if (isMe) {
         tick.textContent = m.state === 'read' ? '' : '✓';
         if (m.state === 'read') bubble.classList.add('read');
+      } else if (animate) {
+         // Animation entrée pour les autres
+         const halo = document.createElement('div'); halo.className = 'halo'; bubble.appendChild(halo);
+         bubble.classList.add('received');
+         setTimeout(() => {
+           bubble.classList.remove('received');
+           bubble.classList.add('read');
+           tick.textContent = '';
+           bubble.appendChild(tick);
+         }, 1500);
       }
-      bubble.appendChild(tick);
+      if (!animate || isMe) bubble.appendChild(tick);
       row.appendChild(bubble);
       $('#messages-area').appendChild(row);
       $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
-      
-      if (animate && !isMe) {
-        // Animation entrée : Halo direct
-        bubble.classList.add('received');
-        setTimeout(() => {
-           bubble.classList.remove('received');
-           bubble.classList.add('read');
-           bubble.querySelector('.tick').textContent = '';
-        }, 1500);
-      }
     }
   }
+
+  // --- GPS LOGIC ---
+  const btnGps = document.getElementById('btn-gps');
+  if (btnGps) {
+    btnGps.onclick = () => {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          const lat = pos.coords.latitude.toFixed(5);
+          const lon = pos.coords.longitude.toFixed(5);
+          const txt = `GPS:${lat},${lon}`;
+          
+          // Envoi optimiste
+          addMsg({ sender_id: ME.id, body: txt }, true);
+          
+          // Envoi Supabase
+          SB.from('messages').insert({ 
+            conversation_id: $('#chat-screen').dataset.convId, 
+            sender_id: ME.id, 
+            body: txt, 
+            state: 'sent' 
+          });
+        }, err => alert("Impossible de récupérer la position GPS."));
+      } else {
+        alert("GPS non supporté.");
+      }
+    };
+  }
+
 
   $('#btn-send').onclick = async () => {
     const txt = $('#msg-input').value.trim();
