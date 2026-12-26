@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ECLIPSE</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#05080D">
+  <meta name="theme-color" content="#00E5FF">
+  <!-- Correction Logo PWA -->
   <link rel="apple-touch-icon" href="/Logo/icon-192.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/CSS/style.css">
@@ -31,24 +32,18 @@
     </div>
   </div>
 
-  <!-- APP (LISTE CONVERSATIONS - ÉCRAN 48) -->
+  <!-- APP (LISTE) -->
   <div id="app-screen" class="screen">
     <header class="top-header">
       <button class="back-btn">←</button>
       <div class="header-title">💬 MESSAGERIE ECLIPSE</div>
     </header>
-
     <div class="filters">
       <div class="filter-pill active">Tout</div>
       <div class="filter-pill">En ligne</div>
       <div class="filter-pill">Hors ligne</div>
     </div>
-
-    <div id="conv-list" class="scroll-area">
-      <!-- Injecté par JS -->
-    </div>
-
-    <!-- NAVIGATION ATLAS (5 boutons, centre flottant) -->
+    <div id="conv-list" class="scroll-area"></div>
     <nav class="atlas-nav">
       <div class="nav-item active"><span>🏠</span><label>Accueil</label></div>
       <div class="nav-item"><span>🗺️</span><label>Carte</label></div>
@@ -61,7 +56,7 @@
     </nav>
   </div>
 
-  <!-- CHAT (ÉCRAN 49/50) -->
+  <!-- CHAT (ÉCRAN 49 & 50) -->
   <div id="chat-screen" class="screen slide-right">
     <header class="chat-header">
       <button id="btn-back-chat" class="back-btn">←</button>
@@ -73,6 +68,7 @@
       <button class="call-btn">📞</button>
     </header>
     
+    <!-- Bandeau Confidentialité CDC -->
     <div class="encryption-strip">🔒 Chiffré de bout en bout. L'IA n'écoute pas.</div>
 
     <div id="messages-area" class="scroll-area chat-bg"></div>

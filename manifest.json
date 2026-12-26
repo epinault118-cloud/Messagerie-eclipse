@@ -1,11 +1,11 @@
 {
-  "name": "Eclipse — Messagerie ATLAS",
+  "name": "Eclipse \u2014 Messagerie ATLAS",
   "short_name": "Eclipse",
-  "description": "Écris en lumière. Messagerie sécurisée connectée à ATLAS AI.",
+  "description": "\u00c9cris en lumi\u00e8re.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#080B12",
-  "theme_color": "#8B5CF6",
+  "background_color": "#05080D",
+  "theme_color": "#00E5FF",
   "orientation": "portrait",
   "icons": [
     {
