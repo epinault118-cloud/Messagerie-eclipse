@@ -503,3 +503,104 @@ input:focus { border-color: var(--primary); box-shadow: 0 0 20px var(--violet-gl
   font-size: 10px !important;
   color: rgba(255,255,255,0.6) !important;
 }
+
+/* =========================================
+   RESTAURATION TOTALE (Priorité Maxime)
+   ========================================= */
+
+/* 1. BARRE DE SAISIE (COMPOSER) - FIX ALIGNEMENT */
+#chat-screen .composer {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  padding: 10px 15px !important;
+  background-color: #0F1620 !important;
+  border-top: 1px solid #1E2C3A !important;
+  gap: 8px !important;
+  z-index: 100 !important;
+  position: relative !important;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+}
+
+/* Boutons Gauche (GPS + Media) */
+#chat-screen .attach-btn-violet {
+  width: 38px !important; height: 38px !important; border-radius: 50% !important;
+  background-color: rgba(139, 92, 246, 0.15) !important;
+  border: 1px solid #8B5CF6 !important;
+  color: #8B5CF6 !important;
+  font-size: 16px !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+/* Wrapper Input (Champ + Emoji) */
+#chat-screen .input-wrapper {
+  flex: 1 !important;
+  display: flex !important; flex-direction: row !important; align-items: center !important;
+  background-color: #05080D !important;
+  border: 1px solid #1E2C3A !important;
+  border-radius: 24px !important;
+  padding: 0 12px !important;
+  height: 42px !important;
+}
+#chat-screen .input-wrapper input {
+  flex: 1 !important; background: transparent !important; border: none !important;
+  color: white !important; font-size: 14px !important; outline: none !important;
+  padding: 0 !important; margin: 0 !important; width: 100% !important;
+}
+#chat-screen .emoji-btn {
+  background: none !important; border: none !important; font-size: 18px !important;
+  margin-right: 8px !important; cursor: pointer !important;
+}
+
+/* BOUTON ENVOI (Cyan) - Caché par défaut si vide */
+#chat-screen .send-btn {
+  width: 42px !important; height: 42px !important; border-radius: 50% !important;
+  background-color: #00E5FF !important;
+  border: none !important; color: #05080D !important;
+  font-size: 18px !important; font-weight: bold !important;
+  display: none !important; /* CACHÉ PAR DÉFAUT */
+  align-items: center !important; justify-content: center !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 0 15px rgba(0, 229, 255, 0.4) !important;
+}
+
+/* BOUTON MICRO (Rouge) - Visible par défaut */
+#chat-screen .mic-btn {
+  width: 42px !important; height: 42px !important; border-radius: 50% !important;
+  background-color: #EF4444 !important;
+  border: none !important; color: white !important;
+  font-size: 18px !important;
+  display: flex !important; /* VISIBLE PAR DÉFAUT */
+  align-items: center !important; justify-content: center !important;
+  flex-shrink: 0 !important;
+  box-shadow: 0 0 15px rgba(239, 68, 68, 0.4) !important;
+}
+
+/* 2. ANIMATIONS PROTOCOLE DE LUMIÈRE (RESTAURÉES) */
+#chat-screen .bubble .char { display: inline-block; opacity: 0; }
+#chat-screen .bubble.lit .char { animation: ignite 0.05s forwards; }
+@keyframes ignite { to { opacity: 1; text-shadow: 0 0 8px #00E5FF; color: #fff; } }
+
+#chat-screen .bubble .wave { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; }
+#chat-screen .bubble.sent .wave { animation: sweep 0.4s ease-out; opacity: 1; }
+@keyframes sweep { 0% { background: linear-gradient(90deg, transparent, rgba(0,229,255,0.4), transparent); transform: translateX(-100%) skewX(-20deg); } 100% { transform: translateX(200%) skewX(-20deg); } }
+
+#chat-screen .bubble .halo { position: absolute; inset: -2px; border-radius: inherit; box-shadow: 0 0 0 0 rgba(0,229,255,0); pointer-events: none; }
+#chat-screen .bubble.received .halo { animation: halo-pulse 1.5s ease-out; }
+@keyframes halo-pulse { 0% { box-shadow: 0 0 0 0 rgba(0,229,255,0.4); } 100% { box-shadow: 0 0 0 15px rgba(0,229,255,0); } }
+
+#chat-screen .bubble .tick { position: absolute; right: 8px; bottom: 4px; font-size: 10px; color: rgba(255,255,255,0.5); display: flex; align-items: center; gap: 2px; }
+#chat-screen .bubble.read .tick { color: #00E5FF; text-shadow: 0 0 5px #00E5FF; }
+#chat-screen .bubble.read .tick::after { content: '✦'; font-size: 12px; animation: pop-star 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+@keyframes pop-star { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+
+/* 3. BULLES (Taille Normale) */
+#chat-screen .bubble {
+  max-width: 75% !important; width: fit-content !important;
+  padding: 10px 14px !important; border-radius: 18px !important;
+  font-size: 15px !important; line-height: 1.4 !important;
+  position: relative !important; word-wrap: break-word !important;
+}
+#chat-screen .bubble.in { background-color: #1E293B !important; color: white !important; border-bottom-left-radius: 4px !important; border: 1px solid #334155 !important; }
+#chat-screen .bubble.out { background: linear-gradient(135deg, #6D28D9, #4338CA) !important; color: white !important; border-bottom-right-radius: 4px !important; border: 1px solid #7C3AED !important; }
