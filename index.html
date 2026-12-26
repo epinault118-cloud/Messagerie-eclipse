@@ -30,12 +30,10 @@
     </div>
   </div>
 
-  <!-- APP (LISTE) -->
+  <!-- APP (ACCUEIL) -->
   <div id="app-screen" class="screen">
     <header class="top-header">
-      <!-- SOS à DROITE comme demandé -->
-      <div style="flex:1"></div> 
-      <div class="header-title">💬 MESSAGERIE ECLIPSE</div>
+      <div class="header-title">ECLIPSE</div>
       <button class="sos-btn-round" id="btn-sos-top">SOS</button>
     </header>
     
@@ -48,18 +46,18 @@
     <div id="conv-list" class="scroll-area"></div>
 
     <nav class="atlas-nav">
-      <div class="nav-item active"><span>🏠</span><label>Accueil</label></div>
-      <div class="nav-item"><span>🗺️</span><label>Carte</label></div>
+      <div class="nav-item active" onclick="showScreen('#app-screen')"><span>🏠</span><label>Accueil</label></div>
+      <div class="nav-item" onclick="openMap()"><span>🗺️</span><label>Carte</label></div>
       <div class="nav-center">
         <div class="atlas-btn-glow"></div>
-        <button class="atlas-btn-core">ATLAS</button>
+        <button class="atlas-btn-core" onclick="alert('Assistant Atlas IA (Bientôt)')">ATLAS</button>
       </div>
-      <div class="nav-item"><span>👥</span><label>Communauté</label></div>
+      <div class="nav-item" onclick="alert('Communauté (Bientôt)')"><span>👥</span><label>Communauté</label></div>
       <div class="nav-item" id="nav-profile"><span>👤</span><label>Profil</label></div>
     </nav>
   </div>
 
-  <!-- CHAT -->
+  <!-- CHAT (CONVERSATION) -->
   <div id="chat-screen" class="screen slide-right">
     <header class="chat-header">
       <button id="btn-back-chat" class="back-btn">←</button>
@@ -68,18 +66,32 @@
         <span id="peer-name" class="name">Utilisateur</span>
         <span id="peer-status" class="status">En ligne</span>
       </div>
-      <button class="call-btn">📞</button>
+      <!-- Options Appel / Vidéo / Live -->
+      <div class="chat-actions">
+        <button class="action-btn" onclick="alert('Appel Audio en cours...')">📞</button>
+        <button class="action-btn" onclick="alert('Appel Vidéo en cours...')">📹</button>
+        <button class="action-btn live" onclick="alert('Démarrage Live...')">🔴</button>
+      </div>
     </header>
     
     <div class="encryption-strip">🔒 Chiffré de bout en bout. L'IA n'écoute pas.</div>
     <div id="messages-area" class="scroll-area chat-bg"></div>
 
     <div class="composer">
-      <!-- Boutons VIOLETS comme demandé -->
-      <button class="attach-btn-violet" id="btn-gps">📍</button>
-      <button class="attach-btn-violet">📎</button>
-      <input type="text" id="msg-input" placeholder="Écris en lumière...">
+      <!-- Boutons Gauche : GPS + PJ (Photo/Video) -->
+      <button class="attach-btn-violet" id="btn-gps" title="Position">📍</button>
+      <button class="attach-btn-violet" onclick="document.getElementById('file-input').click()" title="Photo/Vidéo">📎</button>
+      <input type="file" id="file-input" accept="image/*,video/*" style="display:none" onchange="handleFileSelect(this)">
+      
+      <!-- Champ Texte + Smileys -->
+      <div class="input-wrapper">
+        <button class="emoji-btn" onclick="alert('Menu Smileys')">🙂</button>
+        <input type="text" id="msg-input" placeholder="Écris en lumière...">
+      </div>
+      
+      <!-- Bouton Envoi / Micro -->
       <button id="btn-send" class="send-btn">➤</button>
+      <button id="btn-mic" class="mic-btn" style="display:none" onmousedown="startRecording()" onmouseup="stopRecording()">🎙️</button>
     </div>
   </div>
 
@@ -101,7 +113,7 @@
     <header class="top-header">
       <button class="back-btn" onclick="showScreen('#app-screen')">←</button>
       <div class="header-title">MON PROFIL</div>
-      <button class="settings-btn" onclick="alert('Paramètres bientôt disponibles')">⚙️</button>
+      <button class="settings-btn" onclick="alert('Paramètres')">⚙️</button>
     </header>
     <div class="profile-hero">
       <div class="avatar-large"><span id="profile-initial">U</span></div>
