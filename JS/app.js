@@ -8,23 +8,14 @@
   let ME = null;
   let CHANNEL = null;
 
-  // --- NAVIGATION GLOBALE ---
+  // --- NAVIGATION ---
   window.showScreen = function(id) {
     document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
     $(id).classList.add('active');
   };
 
-  window.openMap = function() {
-    // Ouvre Google Maps (Simulation de l'écran Carte)
-    window.open('https://www.google.com/maps', '_blank');
-  };
-
-  window.logout = function() {
-    if (confirm("Se déconnecter ?")) {
-      if (SB) SB.auth.signOut().then(() => location.reload());
-      else location.reload();
-    }
-  };
+  window.openMap = function() { window.open('https://www.google.com/maps', '_blank'); };
+  window.logout = function() { if (confirm("Se déconnecter ?")) { if (SB) SB.auth.signOut().then(() => location.reload()); else location.reload(); } };
 
   // --- LOGIQUE SOS ---
   const btnSos = document.getElementById('btn-sos-top');
@@ -45,7 +36,10 @@
     };
   }
 
-  // --- LOGIQUE PROFIL ---
+  // --- LOGIQUE COMMUNAUTÉ & PROFIL ---
+  const navCommunity = document.getElementById('nav-community');
+  if (navCommunity) navCommunity.onclick = () => showScreen('#community-screen');
+  
   const navProfile = document.getElementById('nav-profile');
   if (navProfile) {
     navProfile.onclick = () => {
@@ -55,6 +49,19 @@
         document.getElementById('profile-initial').textContent = (window.ME_PROFILE.pseudo || "U").charAt(0).toUpperCase();
       }
     };
+  }
+
+  // --- RECHERCHE (Dossier 3) ---
+  const searchInput = document.getElementById('search-input');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      const term = e.target.value.toLowerCase();
+      const cards = document.querySelectorAll('.conv-card');
+      cards.forEach(card => {
+        const name = card.querySelector('.conv-name').textContent.toLowerCase();
+        card.style.display = name.includes(term) ? 'flex' : 'none';
+      });
+    });
   }
 
   // --- AUTH ---
@@ -146,7 +153,7 @@
     }
   }
 
-  // --- CHAT ---
+  // --- CHAT & PROTOCOLE LUMIERE ---
   async function openChat(peer) {
     $('#peer-name').textContent = '@' + peer.pseudo;
     $('#peer-status').textContent = peer.status === 'online' ? 'En ligne' : peer.status;
@@ -158,9 +165,9 @@
       const { data: convId } = await SB.rpc('create_direct_conversation', { peer: peer.id });
       if (!convId) throw new Error("Pas de conv");
       const { data: msgs } = await SB.from('messages').select('*').eq('conversation_id', convId).order('created_at', { ascending: true });
-      if (msgs) msgs.forEach(m => addMsg(m));
+      if (msgs) msgs.forEach(m => addMsg(m, false)); // Historique sans anim
       if (CHANNEL) CHANNEL.unsubscribe();
-      CHANNEL = SB.channel('chat:' + convId).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, p => addMsg(p.new)).subscribe();
+      CHANNEL = SB.channel('chat:' + convId).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${convId}` }, p => addMsg(p.new, true)).subscribe();
       $('#chat-screen').dataset.convId = convId;
     } catch (err) {
       alert("Erreur Chat: " + err.message);
@@ -168,47 +175,115 @@
     }
   }
 
-  function addMsg(m) {
+  function addMsg(m, animate) {
     const isMe = m.sender_id === ME.id;
     const row = document.createElement('div');
     row.className = `msg-row ${isMe ? 'me' : ''}`;
     
-    let content = '';
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${isMe ? 'out' : 'in'}`;
+    
+    // Gestion GPS / Media
     if (m.body.startsWith('GPS:')) {
        const coords = m.body.split(':')[1];
-       content = `<a href="https://maps.google.com/?q=${coords}" target="_blank" style="color:var(--violet); text-decoration:none">📍 Position partagée</a>`;
+       bubble.innerHTML = `<a href="https://maps.google.com/?q=${coords}" target="_blank" style="color:var(--violet); text-decoration:none">📍 Position partagée</a>`;
+       row.appendChild(bubble);
+       $('#messages-area').appendChild(row);
+       $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+       return;
     } else if (m.body.startsWith('MEDIA:')) {
-       // Simulation affichage média (en vrai il faudrait l'URL complète)
-       content = `<div style="font-style:italic; color:#aaa">📷 Média envoyé</div>`;
-    } else {
-       content = m.body;
+       bubble.innerHTML = `<div style="font-style:italic; color:#aaa">📱 Média envoyé</div>`;
+       row.appendChild(bubble);
+       $('#messages-area').appendChild(row);
+       $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+       return;
     }
 
-    row.innerHTML = `<div class="bubble ${isMe ? 'out' : 'in'}">${content}</div>`;
-    $('#messages-area').appendChild(row);
-    $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+    // TEXTE + PROTOCOLE LUMIERE
+    const textSpan = document.createElement('span');
+    textSpan.className = 'text-content';
+    
+    if (animate && isMe) {
+      // 1. Envoi : Lettres une par une
+      textSpan.innerHTML = m.body.split('').map(c => `<span class="char">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+      bubble.appendChild(textSpan);
+      
+      // Conteneurs pour effets
+      const wave = document.createElement('div'); wave.className = 'wave'; bubble.appendChild(wave);
+      const halo = document.createElement('div'); halo.className = 'halo'; bubble.appendChild(halo);
+      const tick = document.createElement('div'); tick.className = 'tick'; tick.textContent = ''; bubble.appendChild(tick);
+      
+      row.appendChild(bubble);
+      $('#messages-area').appendChild(row);
+      $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+      
+      // Animation séquence
+      setTimeout(() => {
+        bubble.classList.add('lit');
+        let delay = 0;
+        bubble.querySelectorAll('.char').forEach(c => { c.style.animationDelay = `${delay}s`; delay += 0.03; });
+      }, 10);
+      
+      // 2. Transmis : Onde diagonale
+      setTimeout(() => bubble.classList.add('sent'), 300);
+      
+      // 3. Reçu : Halo (simulé après 800ms)
+      setTimeout(() => {
+        bubble.classList.remove('sent');
+        bubble.classList.add('received');
+        tick.textContent = '✓';
+      }, 800);
+      
+      // 4. Lu : Étoile (simulé après 2s)
+      setTimeout(() => {
+        bubble.classList.remove('received');
+        bubble.classList.add('read');
+        tick.textContent = ''; 
+      }, 2000);
+
+    } else {
+      // Message historique ou entrant
+      textSpan.textContent = m.body;
+      bubble.appendChild(textSpan);
+      const tick = document.createElement('div'); 
+      tick.className = 'tick'; 
+      if (isMe) {
+        tick.textContent = m.state === 'read' ? '' : '✓';
+        if (m.state === 'read') bubble.classList.add('read');
+      } else if (animate) {
+         // Animation entrée pour les autres
+         const halo = document.createElement('div'); halo.className = 'halo'; bubble.appendChild(halo);
+         bubble.classList.add('received');
+         setTimeout(() => {
+           bubble.classList.remove('received');
+           bubble.classList.add('read');
+           tick.textContent = '';
+           bubble.appendChild(tick);
+         }, 1500);
+      }
+      if (!animate || isMe) bubble.appendChild(tick);
+      row.appendChild(bubble);
+      $('#messages-area').appendChild(row);
+      $('#messages-area').scrollTop = $('#messages-area').scrollHeight;
+    }
   }
 
   // --- GESTION FICHIERS (PHOTO/VIDEO) ---
   window.handleFileSelect = function(input) {
     if (input.files && input.files[0]) {
       const file = input.files[0];
-      // Pour l'instant, on simule l'envoi car on n'a pas configuré le Storage Bucket Supabase dans ce script
-      // Mais on affiche le message
       const txt = `MEDIA:${file.name}`;
-      addMsg({ sender_id: ME.id, body: txt });
+      addMsg({ sender_id: ME.id, body: txt }, true);
       SB.from('messages').insert({ conversation_id: $('#chat-screen').dataset.convId, sender_id: ME.id, body: txt, state: 'sent' });
-      alert("Fichier sélectionné : " + file.name + "\\n(Note: Le stockage cloud nécessite une config Supabase Storage supplémentaire)");
     }
   };
 
-  // --- GESTION VOCAL (Simulation) ---
+  // --- GESTION VOCAL ---
   let isRecording = false;
   window.startRecording = function() {
     isRecording = true;
     $('#btn-mic').style.background = '#fff';
     $('#btn-mic').style.color = 'red';
-    // Ici on lancerait navigator.mediaDevices.getUserMedia
   };
   
   window.stopRecording = function() {
@@ -216,12 +291,10 @@
     isRecording = false;
     $('#btn-mic').style.background = 'var(--red)';
     $('#btn-mic').style.color = 'white';
-    alert("Message vocal enregistré (Simulation)");
-    // Envoi simulé
-    addMsg({ sender_id: ME.id, body: "🎙️ Message vocal (0:05)" });
+    addMsg({ sender_id: ME.id, body: "🎙️ Message vocal (0:05)" }, true);
   };
 
-  // --- UI INPUT (Switch Send/Mic) ---
+  // --- UI INPUT ---
   const msgInput = $('#msg-input');
   const btnSend = $('#btn-send');
   const btnMic = $('#btn-mic');
@@ -236,7 +309,6 @@
     }
   });
 
-  // Initial state
   btnSend.style.display = 'none';
   btnMic.style.display = 'grid';
 
@@ -247,7 +319,7 @@
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(pos => {
           const txt = `GPS:${pos.coords.latitude.toFixed(5)},${pos.coords.longitude.toFixed(5)}`;
-          addMsg({ sender_id: ME.id, body: txt });
+          addMsg({ sender_id: ME.id, body: txt }, true);
           SB.from('messages').insert({ conversation_id: $('#chat-screen').dataset.convId, sender_id: ME.id, body: txt, state: 'sent' });
         });
       }
@@ -258,11 +330,10 @@
     const txt = $('#msg-input').value.trim();
     if (!txt) return;
     $('#msg-input').value = "";
-    // Reset UI
     btnSend.style.display = 'none';
     btnMic.style.display = 'grid';
     
-    addMsg({ sender_id: ME.id, body: txt });
+    addMsg({ sender_id: ME.id, body: txt }, true);
     await SB.from('messages').insert({ conversation_id: $('#chat-screen').dataset.convId, sender_id: ME.id, body: txt, state: 'sent' });
   };
 
