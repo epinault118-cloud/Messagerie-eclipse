@@ -432,3 +432,74 @@ input:focus { border-color: var(--primary); box-shadow: 0 0 20px var(--violet-gl
   box-shadow: 0 0 15px rgba(239, 68, 68, 0.4) !important;
   cursor: pointer !important;
 }
+
+/* =========================================
+   FIX BULLES (Taille Normale & Alignement)
+   ========================================= */
+
+/* Conteneur des messages : Flexbox pour aligner */
+#chat-screen .chat-bg {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important; /* Espace entre les messages */
+  padding: 20px 15px !important;
+}
+
+/* Ligne de message (Row) */
+#chat-screen .msg-row {
+  display: flex !important;
+  width: 100% !important;
+  margin-bottom: 4px !important;
+}
+
+/* Alignement : Moi à droite, Autre à gauche */
+#chat-screen .msg-row.me {
+  justify-content: flex-end !important; /* Pousse à droite */
+}
+#chat-screen .msg-row:not(.me) {
+  justify-content: flex-start !important; /* Pousse à gauche */
+}
+
+/* LA BULLE (Taille réduite) */
+#chat-screen .bubble {
+  max-width: 75% !important; /* Max 75% de la largeur, pas 100% */
+  width: fit-content !important; /* S'adapte au texte */
+  padding: 10px 14px !important; /* Padding normal */
+  border-radius: 18px !important; /* Arrondi normal */
+  font-size: 15px !important; /* Taille police normale */
+  line-height: 1.4 !important;
+  position: relative !important;
+  word-wrap: break-word !important;
+  
+  /* Ombre pour détacher du fond */
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2) !important;
+}
+
+/* Forme spécifique : Queue de bulle */
+#chat-screen .bubble.in {
+  background-color: #1E293B !important; /* Gris bleuté CDC */
+  color: white !important;
+  border-bottom-left-radius: 4px !important; /* Coin pointu en bas à gauche */
+  border: 1px solid #334155 !important;
+}
+
+#chat-screen .bubble.out {
+  background: linear-gradient(135deg, #6D28D9, #4338CA) !important; /* Violet CDC */
+  color: white !important;
+  border-bottom-right-radius: 4px !important; /* Coin pointu en bas à droite */
+  border: 1px solid #7C3AED !important;
+}
+
+/* Le texte dedans */
+#chat-screen .bubble .text-content {
+  display: inline !important;
+}
+
+/* La coche (Tick) */
+#chat-screen .bubble .tick {
+  position: absolute !important;
+  right: 8px !important;
+  bottom: 4px !important;
+  font-size: 10px !important;
+  color: rgba(255,255,255,0.6) !important;
+}
