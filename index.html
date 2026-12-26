@@ -1,20 +1,11 @@
 <!doctype html>
 <html lang="fr">
 <head>
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#8B5CF6">
-  <link rel="apple-touch-icon" href="/Logo/icon-192.png">
-
-  <link rel="icon" type="image/svg+xml" href="/Logo/eclipse-maskable.svg">
-  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ECLIPSE</title>
-  
-  
-  <!-- Correction Logo PWA -->
-  
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#05080D">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/CSS/style.css">
 </head>
 <body>
@@ -30,6 +21,7 @@
     <div class="auth-box">
       <h1>ECLIPSE</h1>
       <p class="tag">ÉCRIS EN LUMIÈRE</p>
+      <div id="auth-msg" class="msg-box"></div>
       <input type="email" id="email" placeholder="Email ATLAS AI">
       <input type="password" id="password" placeholder="Mot de passe">
       <input type="text" id="pseudo" placeholder="Pseudo (Inscription)" style="display:none">
@@ -40,19 +32,21 @@
 
   <!-- APP (LISTE) -->
   <div id="app-screen" class="screen">
-    
-<header class="top-header">
-      <button class="back-btn" onclick="showScreen('#app-screen')" style="visibility:hidden">←</button>
+    <header class="top-header">
+      <!-- SOS à DROITE comme demandé -->
+      <div style="flex:1"></div> 
       <div class="header-title">💬 MESSAGERIE ECLIPSE</div>
       <button class="sos-btn-round" id="btn-sos-top">SOS</button>
     </header>
-
+    
     <div class="filters">
       <div class="filter-pill active">Tout</div>
       <div class="filter-pill">En ligne</div>
       <div class="filter-pill">Hors ligne</div>
     </div>
+
     <div id="conv-list" class="scroll-area"></div>
+
     <nav class="atlas-nav">
       <div class="nav-item active"><span>🏠</span><label>Accueil</label></div>
       <div class="nav-item"><span>🗺️</span><label>Carte</label></div>
@@ -61,18 +55,71 @@
         <button class="atlas-btn-core">ATLAS</button>
       </div>
       <div class="nav-item"><span>👥</span><label>Communauté</label></div>
-      <div class="nav-item"><span>👤</span><label>Profil</label></div>
+      <div class="nav-item" id="nav-profile"><span>👤</span><label>Profil</label></div>
     </nav>
   </div>
 
-  <!-- CHAT (ÉCRAN 49 & 50) -->
+  <!-- CHAT -->
   <div id="chat-screen" class="screen slide-right">
     <header class="chat-header">
       <button id="btn-back-chat" class="back-btn">←</button>
-      <div class="peer-avatar-mini" id="chat-avatar-mini"></div>
+      <div class="peer-avatar-mini"></div>
       <div class="peer-details">
         <span id="peer-name" class="name">Utilisateur</span>
         <span id="peer-status" class="status">En ligne</span>
       </div>
       <button class="call-btn">📞</button>
+    </header>
     
+    <div class="encryption-strip">🔒 Chiffré de bout en bout. L'IA n'écoute pas.</div>
+    <div id="messages-area" class="scroll-area chat-bg"></div>
+
+    <div class="composer">
+      <!-- Boutons VIOLETS comme demandé -->
+      <button class="attach-btn-violet" id="btn-gps">📍</button>
+      <button class="attach-btn-violet">📎</button>
+      <input type="text" id="msg-input" placeholder="Écris en lumière...">
+      <button id="btn-send" class="send-btn">➤</button>
+    </div>
+  </div>
+
+  <!-- MODAL SOS -->
+  <div id="sos-modal" class="modal-overlay">
+    <div class="modal-content sos-theme">
+      <h2 style="color:var(--red); text-align:center; margin-bottom:20px;">⚠️ ALERTE SOS</h2>
+      <div class="sos-data-grid">
+        <div class="sos-item"><span>📍 Position</span><strong id="sos-gps">Recherche...</strong></div>
+        <div class="sos-item"><span>🔋 Batterie</span><strong id="sos-batt">--%</strong></div>
+      </div>
+      <button class="btn-sos-action" onclick="window.location.href='tel:112'">📞 APPELER LE 112</button>
+      <button class="btn-close-modal" onclick="document.getElementById('sos-modal').style.display='none'">Annuler</button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN PROFIL -->
+  <div id="profile-screen" class="screen slide-up">
+    <header class="top-header">
+      <button class="back-btn" onclick="showScreen('#app-screen')">←</button>
+      <div class="header-title">MON PROFIL</div>
+      <button class="settings-btn" onclick="alert('Paramètres bientôt disponibles')">⚙️</button>
+    </header>
+    <div class="profile-hero">
+      <div class="avatar-large"><span id="profile-initial">U</span></div>
+      <h2 id="profile-name" style="margin-top:15px; font-family:'Montserrat';">Explorateur</h2>
+      <p style="color:var(--cyan); font-size:12px; letter-spacing:1px;">RANG : ARGENT</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><span class="stat-val">1,250</span><span class="stat-label">Atlas Points</span></div>
+      <div class="stat-card"><span class="stat-val">42</span><span class="stat-label">Découvertes</span></div>
+    </div>
+    <div class="menu-list">
+      <div class="menu-item" onclick="alert('Fonctionnalité Premium')">⭐ Passer en Premium</div>
+      <div class="menu-item" onclick="logout()">🚪 Se déconnecter</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="/JS/config.js"></script>
+  <script src="/JS/app.js"></script>
+</body>
+</html>
