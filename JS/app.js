@@ -342,5 +342,44 @@
     showScreen('#app-screen');
   };
 
+  
+  // --- FIX LOGIQUE SOS ---
+  const btnSosFix = document.getElementById('btn-sos-top');
+  if (btnSosFix) {
+    btnSosFix.onclick = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const modal = document.getElementById('sos-modal');
+      if (modal) {
+        modal.style.display = 'flex';
+        // Récupération GPS
+        if (navigator.geolocation) {
+          navigator.geolocation.getCurrentPosition(pos => {
+            const gpsEl = document.getElementById('sos-gps');
+            if (gpsEl) gpsEl.textContent = pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4);
+          }, () => {
+            const gpsEl = document.getElementById('sos-gps');
+            if (gpsEl) gpsEl.textContent = "Indisponible";
+          });
+        }
+        // Batterie
+        if (navigator.getBattery) {
+          navigator.getBattery().then(batt => {
+            const battEl = document.getElementById('sos-batt');
+            if (battEl) battEl.textContent = Math.round(batt.level * 100) + "%";
+          });
+        }
+      }
+    };
+  }
+  
+  // Fermeture modal
+  const btnCloseSos = document.querySelector('.btn-close-modal');
+  if (btnCloseSos) {
+    btnCloseSos.onclick = function() {
+      document.getElementById('sos-modal').style.display = 'none';
+    };
+  }
+
   init();
 })();
