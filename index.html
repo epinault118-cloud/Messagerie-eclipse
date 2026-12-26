@@ -1,15 +1,19 @@
 <!doctype html>
 <html lang="fr">
 <head>
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#8B5CF6">
+  <link rel="apple-touch-icon" href="/Logo/icon-192.png">
+
   <link rel="icon" type="image/svg+xml" href="/Logo/eclipse-maskable.svg">
-  <link rel="apple-touch-icon" href="/Logo/eclipse-maskable.svg">
+  
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ECLIPSE</title>
-  <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#00E5FF">
+  
+  
   <!-- Correction Logo PWA -->
-  <link rel="apple-touch-icon" href="/Logo/icon-192.png">
+  
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Montserrat:wght@800;900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/CSS/style.css">
 </head>
@@ -104,6 +108,12 @@
         .then(reg => console.log('SW enregistré', reg))
         .catch(err => console.log('SW échec', err));
     });
+  }
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
   }
 </script>
 </body>
